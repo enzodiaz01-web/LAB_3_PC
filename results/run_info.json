@@ -1,0 +1,67 @@
+{
+  "finished_at": "2026-12-11T18:21:12",
+  "hostname": "DESKTOP-S6FEFJR",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "cpu_count": 16,
+  "n_configs": 48,
+  "k_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    75,
+    100,
+    150
+  ],
+  "threshold_method": "p99",
+  "val_fraction": 0.2,
+  "seed": 42,
+  "selection_metric": "combined_auroc",
+  "k_tolerance": 0.005,
+  "partitions": {
+    "train": 176,
+    "val": 44,
+    "test": 115
+  },
+  "total_time_s": 255.21,
+  "best": {
+    "config": "gaussian_clahe_sobel_center",
+    "k": 50,
+    "auroc": 0.6881720430107527,
+    "pixel_auroc": 0.9185523709706185,
+    "f1": 0.5076923076923078,
+    "threshold": 0.0034862503921613097,
+    "explained_variance": 0.9315774518010725,
+    "preprocess": {
+      "target_size": [
+        128,
+        128
+      ],
+      "noise_filter": "gaussian",
+      "kernel_size": 5,
+      "gaussian_sigma": 0.0,
+      "use_clahe": true,
+      "clahe_clip_limit": 2.0,
+      "clahe_grid_size": [
+        8,
+        8
+      ],
+      "feature_mode": "sobel",
+      "sobel_ksize": 3,
+      "lbp_radius": 1,
+      "lbp_points": 8,
+      "lbp_weight": 0.35,
+      "sobel_weight": 0.35
+    },
+    "standardize": false
+  },
+  "final_model": "models/pca_final.pkl"
+}

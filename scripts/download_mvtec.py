@@ -11,6 +11,8 @@ import argparse
 import concurrent.futures
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -27,10 +29,22 @@ API_BASE = f"https://huggingface.co/api/datasets/{REPO_ID}/tree/main"
 RAW_BASE = f"https://huggingface.co/datasets/{REPO_ID}/resolve/main"
 
 
-def _fetch_json(url: str) -> list[dict]:
+def _read_url(url: str, timeout: int, retries: int = 6) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == retries - 1:
+                raise
+            wait = float(exc.headers.get("Retry-After") or 2 ** (attempt + 2))
+            time.sleep(min(wait, 120.0))
+    raise RuntimeError(f"No se pudo descargar {url}")
+
+
+def _fetch_json(url: str) -> list[dict]:
+    return json.loads(_read_url(url, timeout=30).decode("utf-8"))
 
 
 def list_repo_files(subpath: str = CATEGORY) -> list[str]:
@@ -53,9 +67,9 @@ def download_file(repo_path: str, dest_root: Path) -> Path:
 
     local_path.parent.mkdir(parents=True, exist_ok=True)
     url = f"{RAW_BASE}/{urllib.parse.quote(repo_path)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp, open(local_path, "wb") as f:
-        f.write(resp.read())
+    content = _read_url(url, timeout=60)
+    with open(local_path, "wb") as f:
+        f.write(content)
     return local_path
 
 

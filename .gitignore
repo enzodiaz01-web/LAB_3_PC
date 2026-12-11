@@ -14,3 +14,7 @@ data/
 Thumbs.db
 .vscode/
 .idea/
+
+# Modelos por configuración (se regeneran con scripts/run_experiments.py)
+models/experiments/
+logs/

@@ -82,8 +82,8 @@ def get_dataset_summary(df_index: pd.DataFrame) -> pd.DataFrame:
         df_index.groupby(["split", "defect_type", "label"], as_index=False)
         .size()
         .rename(columns={"size": "count"})
-        .sort_values(["split", "is_defective" if "is_defective" in df_index else "label", "defect_type"]
-                     if "is_defective" in df_index else ["split", "label", "defect_type"])
+        .sort_values(["split", "label", "defect_type"], ascending=[False, False, True])
+        .reset_index(drop=True)
     )
 
 
