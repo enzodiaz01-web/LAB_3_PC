@@ -11,7 +11,6 @@ from src.results_analysis import load_results, pca_contribution
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 UML_IMG = ROOT_DIR / "assets" / "uml_diagram.png"
-UML_SRC = ROOT_DIR / "docs" / "uml_diagram.mmd"
 
 
 @st.cache_data(show_spinner=False)
@@ -81,14 +80,9 @@ def render_architecture_tab() -> None:
     st.subheader("Diagrama UML")
     if UML_IMG.exists():
         st.image(str(UML_IMG), caption="Diagrama UML de clases y módulos del proyecto")
-    elif UML_SRC.exists():
-        _render_mermaid(UML_SRC.read_text(encoding="utf-8"))
-        st.caption("Diagrama UML de clases y módulos del proyecto (dibujado desde `docs/uml_diagram.mmd`).")
+        st.caption("Diagrama UML de clases y módulos del proyecto (dibujado desde `Mermaid Live Editor`).")
     else:
-        st.warning("Faltan `assets/uml_diagram.png` y `docs/uml_diagram.mmd`.")
-    if UML_SRC.exists():
-        with st.expander("Ver el código fuente del diagrama (Mermaid)"):
-            st.code(UML_SRC.read_text(encoding="utf-8"), language="text")
+        st.warning("Falta `assets/uml_diagram.png`.")
 
     st.subheader("Capas y responsabilidades")
     layers = pd.DataFrame(
