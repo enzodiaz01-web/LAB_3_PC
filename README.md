@@ -1,17 +1,27 @@
 # Detección de Defectos Superficiales en Piezas Industriales (Visión por Computador + PCA)
 
-Parte 1 del proyecto para **Laboratorio 3 - Programación Científica (UCN)**: descarga y preparación de **MVTec AD (`metal_nut`)**, preprocesamiento y extracción de características, generación de mapas de calor de defectos, diagrama gráfico del pipeline y pestañas de **Introducción** y **Metodología** en Streamlit.
+Proyecto del **Laboratorio 3 - Programación Científica (UCN)**. Detecta tuercas metálicas defectuosas de **MVTec AD (`metal_nut`)** entrenando un **PCA solo con piezas sanas**: si al reconstruir una pieza el error (MSE) supera un umbral, la pieza se rechaza, y la diferencia entre original y reconstrucción forma un **mapa de calor** que ubica el defecto. Incluye una aplicación **Streamlit** con una demo interactiva y las secciones informativas del trabajo.
+
+| Parte | Contenido |
+|---|---|
+| 1 | Datos, preprocesamiento, mapa de calor, diagrama del pipeline, pestañas de Introducción y Metodología |
+| 2 | Modelo PCA, experimentos, resultados (`results/`, `models/`), pestaña de Resultados y Discusión |
+| 3 | Estructura del proyecto, demo interactiva, arquitectura (UML), conclusiones, referencias |
 
 ## Estructura del Proyecto
 
 ```text
-T3/
-├── app.py                              # Aplicación Streamlit (Introducción y Metodología)
+LAB_3_PC/
+├── app.py                              # Aplicación Streamlit (6 pestañas)
 ├── requirements.txt                    # Dependencias Python
 ├── assets/
-│   └── pipeline_diagram.png            # Diagrama gráfico autocontenido del pipeline
+│   ├── pipeline_diagram.png            # Diagrama gráfico autocontenido del pipeline
+│   └── uml_diagram.png                 # Diagrama UML del software
 ├── docs/
-│   └── guion_video_parte1.md           # Guión para la presentación en video
+│   ├── guion_video_parte1.md           # Guiones para la presentación en video
+│   ├── guion_video_parte2.md
+│   ├── guion_video_parte3.md
+│   └── uml_diagram.mmd                 # Fuente (Mermaid) del diagrama UML
 ├── scripts/
 │   ├── download_mvtec.py               # Descarga MVTec AD (metal_nut) e indexa con Pandas
 │   ├── generate_pipeline_diagram.py    # Genera el diagrama gráfico del pipeline
@@ -27,8 +37,10 @@ T3/
 │   ├── results_analysis.py             # Análisis Pandas de los CSV de resultados
 │   ├── inference.py                    # analyze_image(): preprocesa, reconstruye, mapa de calor y veredicto
 │   └── ui/
-│       ├── intro_methodology.py        # Pestañas Introducción y Metodología en Streamlit
-│       └── results_discussion.py       # Pestaña Resultados y Discusión
+│       ├── intro_methodology.py        # Pestañas Introducción y Metodología
+│       ├── interactive_demo.py         # Pestaña Demo interactiva (subir imagen, sliders k y umbral, veredicto)
+│       ├── results_discussion.py       # Pestaña Resultados y Discusión
+│       └── architecture_conclusions.py # Pestañas Arquitectura (UML), Conclusiones y Referencias
 ├── results/                            # CSV de experimentos (generados en el servidor UCN)
 ├── models/
 │   ├── pca_final.pkl                   # Modelo final seleccionado (k y umbrales incluidos)
@@ -40,8 +52,12 @@ T3/
 
 ## Ejecución Rápida
 
-1. **Instalar dependencias**:
+Requiere Python 3.10 o superior.
+
+1. **Instalar dependencias** (se recomienda un entorno virtual):
    ```bash
+   python -m venv .venv
+   source .venv/bin/activate        # en Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
 
@@ -72,6 +88,21 @@ T3/
    ```bash
    streamlit run app.py
    ```
+   La app **no reentrena nada**: carga `models/pca_final.pkl` y los CSV de `results/`, que ya vienen en el repositorio.
+   Sin el dataset local (`data/`) la demo funciona igual subiendo una imagen; el paso 2 habilita además las imágenes de ejemplo y las métricas sobre el set de test.
+
+## Aplicación Streamlit (6 pestañas)
+
+| Pestaña | Qué muestra |
+|---|---|
+| Introducción y Datos | Problema, motivación, objetivos y descripción del dataset |
+| Metodología y Pipeline | Filtros, CLAHE, Sobel/LBP, PCA y diagrama del pipeline |
+| **Demo interactiva** | Subir o elegir una pieza; sliders de $k$ y umbral; original, preprocesada, reconstrucción y mapa de calor; veredicto APROBADA/DEFECTUOSA; métricas sobre el set de test en vivo |
+| Resultados y Discusión | Gráficos de los experimentos (desde los CSV) y su análisis |
+| Arquitectura (UML) | Diagrama UML, capas y decisiones de diseño |
+| Conclusiones y Referencias | Cumplimiento de objetivos, limitaciones, mejoras y bibliografía |
+
+Para regenerar el diagrama UML tras cambiar `docs/uml_diagram.mmd`: `npx -p @mermaid-js/mermaid-cli mmdc -i docs/uml_diagram.mmd -o assets/uml_diagram.png -s 2 -b white -w 1600`.
 
 ## Modelo PCA (Parte 2)
 
