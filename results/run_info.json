@@ -1,9 +1,9 @@
 {
-  "finished_at": "2026-12-11T18:21:12",
-  "hostname": "DESKTOP-S6FEFJR",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "python": "3.12.10",
-  "cpu_count": 16,
+  "finished_at": "2026-12-12T20:49:40",
+  "hostname": "enterprise",
+  "platform": "Linux-6.6.5-060605-generic-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "cpu_count": 64,
   "n_configs": 48,
   "k_values": [
     0,
@@ -31,15 +31,15 @@
     "val": 44,
     "test": 115
   },
-  "total_time_s": 255.21,
+  "total_time_s": 1224.8,
   "best": {
     "config": "gaussian_clahe_sobel_center",
     "k": 50,
     "auroc": 0.6881720430107527,
-    "pixel_auroc": 0.9185523709706185,
+    "pixel_auroc": 0.9185523715477079,
     "f1": 0.5076923076923078,
     "threshold": 0.0034862503921613097,
-    "explained_variance": 0.9315774518010725,
+    "explained_variance": 0.931577451801073,
     "preprocess": {
       "target_size": [
         128,
