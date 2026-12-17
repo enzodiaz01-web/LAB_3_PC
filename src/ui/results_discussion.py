@@ -262,9 +262,11 @@ def _render_final_model(bundle, best: pd.Series, metric: str) -> None:
         k_sel = st.select_slider("Número de componentes k", options=ks, value=int(best["k"]), key="final_k")
     row = exp[(exp["config"] == config) & (exp["k"] == k_sel)].iloc[0]
     sub = test_scores(scores, config, k_sel)
-    lo, hi = float(sub["mse"].min()), float(sub["mse"].quantile(0.995))
+    lo = float(np.floor(sub["mse"].min() * 1e5) / 1e5)
+    hi = float(np.ceil(max(sub["mse"].quantile(0.995), row["threshold"] * 1.05) * 1e5) / 1e5)
     with c2:
-        tau = st.slider("Umbral τ de MSE", min_value=lo, max_value=max(hi, row["threshold"] * 1.05), value=float(row["threshold"]), format="%.5f", key="final_tau")
+        tau = st.slider("Umbral τ de MSE", min_value=lo, max_value=hi, value=round(float(row["threshold"]), 5), step=0.00001, format="%.5f", key=f"final_tau_{k_sel}")
+    st.session_state["final_tau"] = tau
 
     m = evaluate_threshold(scores, config, k_sel, tau)
     cols = st.columns(6)
@@ -301,7 +303,7 @@ def _render_final_model(bundle, best: pd.Series, metric: str) -> None:
     if not bundle.thresholds.empty:
         st.markdown("**Comparación de estrategias de umbral** (calibradas solo con piezas sanas de validación, salvo *oracle_f1*, que usa las etiquetas de test y sirve solo como cota superior):")
         th = bundle.thresholds[["method", "threshold", "accuracy", "precision", "recall", "specificity", "f1"]]
-        st.dataframe(th.style.format({c: "{:.4f}" if c == "threshold" else "{:.3f}" for c in th.columns if c != "method"}).highlight_max(subset=["f1"], color="#c7f0d8"), use_container_width=True, hide_index=True)
+        st.dataframe(th.style.format({c: "{:.4f}" if c == "threshold" else "{:.3f}" for c in th.columns if c != "method"}).highlight_max(subset=["f1"], props="background-color: #1b7f4b; color: #ffffff; font-weight: bold"), use_container_width=True, hide_index=True)
 
 
 def _render_defect_types(bundle, best: pd.Series) -> None:
